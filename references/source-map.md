@@ -35,7 +35,7 @@ Useful search patterns:
 
 ```bash
 rg -n "First-Page Verdict|Evidence Ledger|10 年回本|持有 = 买入|最终评级|安全买入区间" 股票 -S
-find 股票 -maxdepth 3 -type f -iname '*华尔街式分析报告*' -print
+rg --files 股票 | rg '华尔街式分析报告'
 ```
 
 Before writing a new report, inspect at least one recent comparable report for style and structure, such as a Hong Kong dividend/China asset report for HK stocks or a US tech report for US stocks. Do not copy wording; copy the artifact contract.
@@ -61,10 +61,10 @@ Known limitations:
 - China 10Y yield is fetched from ChinaBond and cached at `~/.cache/wall-street-equity-research/china_10y_yield.json`. Use `--refresh-china-10y` to force refresh, or `--china-10y-cache-days N` to change the freshness window. If the source fails and only stale cache is available, mark the rate as stale in the report.
 - Shenzhen-listed companies currently need separate CNINFO filing links. The script still fetches Tencent quotes, Eastmoney financial tables, and dividend records for SZ tickers.
 
-## Existing Legacy Skill
+## Active Installed Skill
 
-The previous generated skill lives at:
+The active installed copy lives at:
 
-- `~/.workbuddy/skills/wall-street-equity-research/SKILL.md`
+- `~/.agents/skills/wall-street-equity-research/SKILL.md`
 
-Treat it as a legacy bundled copy of the method, not the active installed skill.
+The Git repository remains the editing authority; sync the installed copy only after tests pass.
