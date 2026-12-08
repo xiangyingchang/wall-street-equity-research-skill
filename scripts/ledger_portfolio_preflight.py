@@ -35,7 +35,6 @@ class LedgerAuthenticationError(LedgerPreflightError):
     """Raised when Ledger rejects an otherwise configured credential."""
 
 
-DEFAULT_LEDGER_API_BASE_URL = "https://ledger.example.invalid"
 DEFAULT_KEYCHAIN_SERVICE = "ledger-research-token"
 RESEARCH_TOKEN_HEADER = "X-Ledger-Research-Token"
 YAHOO_CHART_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?range=5d&interval=1m"
@@ -1351,7 +1350,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--base-url",
-        default=os.environ.get("LEDGER_API_BASE_URL", DEFAULT_LEDGER_API_BASE_URL),
+        default=os.environ.get("LEDGER_API_BASE_URL"),
         help="Ledger API base URL (or LEDGER_API_BASE_URL)",
     )
     parser.add_argument("--timeout", type=float, default=30.0)
@@ -1364,6 +1363,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--ticker", help="emit a portfolio_context draft for this ticker")
     args = parser.parse_args(argv)
+    if not args.base_url:
+        parser.error("configure LEDGER_API_BASE_URL or pass --base-url before accessing Ledger")
     if args.all_active and args.ticker:
         parser.error("--all-active cannot be combined with --ticker")
 

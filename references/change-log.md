@@ -1,16 +1,23 @@
 # Wall Street Equity Research Skill Change Log
 
+## v3.4.4 — Decision evidence, delivery checks and publication privacy — 2026-12-08
+
+- Ported the local Variant View rule: one disagreement connecting market evidence, company exposure, cash-flow or profit impact, and a reassessment trigger. No valuation formula or trade gate changed.
+- Kept the v3.4.3 delivery and archive flow. Clarified exact-version Notion readback checks, duplicate prevention and separate research/delivery outcomes.
+- Removed private environment and portfolio data from the published tree. Notion destination and optional Ledger/portfolio endpoints are deployment settings, with no private default. Portfolio test fixtures use synthetic values. Older history is not rewritten.
+- Verification: 360 unit tests, validation self-tests and fixtures, v2/v3 build and verify, v3 Reader lint, skill metadata validation and the staged privacy check passed locally. No production portfolio or Notion writes were used.
+
 ## P0 staged — 2026-11-06
 
 - 对应 PRD-skill-optimization-p0.md；生产骨架/汇总预检、v3 证据包适配、顺序断点启动器。
 - 保留事实缺失阻断、完整研究视角、原编译与独立 lint。预期收益仅引用复盘第4节，待对照实测。
-- 验证结果见 ~/skill-optimize-p0-20261106.md。
+- 历史验证细节留在内部复盘。
 
 ## v3.2 staged — 2026-10-22 权重阻塞原因与美股盘前报价
 
 - 目的：避免把过期现金/负债数据用于总资产权重，并避免报价源一致但时间落后的收盘价覆盖更新的双源成交价。
 - 改动：预检在总资产比例留空时列出具体过期资产及数据日期；新浪美股按交易时间取价，Nasdaq 支持带 ET 时间的交易记录；选择两家报价一致且共同观测时间最新的一组；限制行情请求并发，并对 Nasdaq 短暂网络/服务错误重试一次。
-- 验证：全量 324/324 单测 PASS；`py_compile`、report lint 自检与 fixtures、financial_rigor、report_audit 自检 PASS。生产只读预检确认腾讯持仓 1,234 股；13:17Z 成功双源核验股票池占比 27.21%。13:20Z 重试未能为全部股票取得一致的双源报价，工具安全地返回 `UNAVAILABLE`；Spec 保留最近一次成功核验值及其日期范围。现金快照日期 2026-07-25、负债快照日期 2025-02-16，故总资产权重明确标为 `UNAVAILABLE`，组合动作保持 `REVIEW`。腾讯报告 build/verify 与 lint PASS；`data_quality` 因过期资产数据按预期为 REVIEW。
+- 验证：全量 324/324 单测 PASS；`py_compile`、report lint 自检与 fixtures、financial_rigor、report_audit 自检 PASS。历史只读核对确认：过期现金及负债不足以计算总资产权重，组合动作保留 REVIEW；报告 build、verify 和 lint 通过。
 - 风险边界：现金、负债或其他 Ledger 资产快照过期时仍不计算总资产比例，不写回或推测财务数据。
 
 ## 变更目的约定
@@ -38,8 +45,8 @@
 ## v3.2 staged — 2026-10-22 Ledger 只读认证
 
 - 目的：消除报告工具依赖短期登录令牌、默认连接 localhost 导致的重复认证失败；避免报价过期时把已核实持仓降成未知。
-- 改动：预检优先读取 macOS Keychain 的只读研究令牌并请求 `/api/research/holdings`；临时 Ledger session 只作回退；默认使用生产 API、30 秒超时并对临时网络失败重试一次。持仓存在与价格/权重可用状态分开记录。编译器在已确认持仓但缺少当前权重时强制标记“复核”，保留独立的逻辑破坏退出规则；Reader 说明缺失权重会阻止直接调仓。
-- 验证：专项单测 19/19；完整单测 302/302；py_compile、自检、fixtures、V2/V3 build+verify、Reader lint、Skill quick_validate 和 `git diff --check` 全部通过。清空 `LEDGER_AUTH_TOKEN` 与 API URL 环境变量后，真实腾讯只读预检通过 HTTP 200，确认 1,234 股；保存价格时间为 2026-09-06，正确标记过期，当前权重保持空值。腾讯修正版 v3.2 报告通过 verify 和 lint。
+- 改动：预检优先读取 macOS Keychain 的只读研究令牌并请求 `/api/research/holdings`；临时 Ledger session 只作回退；由本地配置指定 API、30 秒超时并对临时网络失败重试一次。持仓存在与价格/权重可用状态分开记录。编译器在已确认持仓但缺少当前权重时强制标记“复核”，保留独立的逻辑破坏退出规则；Reader 说明缺失权重会阻止直接调仓。
+- 验证：专项单测 19/19；完整单测 302/302；py_compile、自检、fixtures、V2/V3 build+verify、Reader lint、Skill quick_validate 和 `git diff --check` 全部通过。历史只读核对确认：持仓存在与过期报价分开标记，缺少当前权重时保持空值。
 - 安全边界：不把 token 写入仓库、命令行参数、输出或报告；不改 Ledger 生产服务配置。
 
 ## v3.2 staged — 2026-10-22 持仓权重分母与行情备源
@@ -1069,7 +1076,7 @@ This file is staged separately because the existing monolithic `references/chang
 
 **Change:** Refactored `SKILL.md` to the LLM-first style guide: complete metadata, compact runtime rules, decision gates, output contract, and local references.
 
-**Verification:** `python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py .` passed. Run `gentle-ai skill-registry refresh` before relying on updated metadata in a registry-driven environment.
+**Verification:** `python3 quick_validate.py .` passed. Run `gentle-ai skill-registry refresh` before relying on updated metadata in a registry-driven environment.
 
 ### Batch 5 — Four-lens overlay
 
@@ -1085,7 +1092,7 @@ This file is staged separately because the existing monolithic `references/chang
 
 - Upgraded the audit manifest to v4 and force-included decision-critical fields when present: price, shares, market cap, cash, debt, TTM EPS, TTM FCF/share, 10Y yield, 2× yield, portfolio weight, and all EPS/FCF/EV-FCF payback outputs. The final selected count still determines the reported `actual_ratio`, and manifest/universe hashes remain deterministic.
 - Classified Module 4 payback outputs from their metric columns before reading 10Y discount-row labels, preventing required-growth values from being mislabeled as government yields.
-- Added the `Internal` portfolio evidence tier but restricted `portfolio_system` URLs to the exact canonical `https://github.com/demo-org/demo-portfolio` repository after safe host/path case and trailing-slash normalization. Arbitrary, lookalike, credential-bearing, queried, or fragmented GitHub URLs are rejected.
+- Added the `Internal` portfolio evidence tier but restricted `portfolio_system` URLs to the exact configured portfolio repository after safe host/path case and trailing-slash normalization. Arbitrary, lookalike, credential-bearing, queried, or fragmented GitHub URLs are rejected.
 - Added regressions for mandatory inclusion, payback/yield separation, exact repository approval, arbitrary GitHub rejection, missing manifest results, empty required fresh values, and invalid required sources.
 
 **Reason:**
@@ -1145,7 +1152,7 @@ A general company initiation report should not pretend to be an earnings update.
 
 - `python3 scripts/report_lint.py --self-test`
 - `python3 scripts/report_lint.py --fixtures tests/fixtures`
-- `python3 ~/.bg-agent/config-with-app/skills/skill-creator/scripts/quick_validate.py .`
+- `python3 quick_validate.py .`
 
 ## 2026-06-30
 
@@ -1165,8 +1172,8 @@ The 2026-06-29 CME report review found that the original draft could be read as 
 ### Verification
 
 - `python3 scripts/report_lint.py --self-test`
-- `python3 scripts/report_lint.py "~/Obsidian/股票/CME/CME-CME Group-华尔街式分析报告-2026-06-29.md"`
-- `python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py ~/.agents/skills/wall-street-equity-research`
+- `python3 scripts/report_lint.py <report.md>`
+- `python3 quick_validate.py .`
 
 
 ## price-discipline-label-review — 2026-10-06

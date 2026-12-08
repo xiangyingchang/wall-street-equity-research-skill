@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import hashlib
 import re
 import shutil
@@ -13,6 +14,7 @@ import tempfile
 import unittest
 from decimal import Decimal
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -446,10 +448,11 @@ class ValidationCliTests(unittest.TestCase):
             source = {"name": "US government yield", "tier": "Tier 1", "source_url": url, "authority_type": "regulator"}
             self.assertEqual(source_valid(source, ["Tier 1"], "source"), source)
 
+    @patch.dict(os.environ, {"EQUITY_PORTFOLIO_SOURCE_URL": "https://github.com/demo-org/demo-portfolio"})
     def test_portfolio_weight_uses_scoped_internal_evidence(self) -> None:
         for url in (
             "https://github.com/demo-org/demo-portfolio",
-            "https://GITHUB.COM/demo-org/demo-portfolio/",
+            "https://GITHUB.COM/DEMO-ORG/DEMO-PORTFOLIO/",
         ):
             with self.subTest(url=url):
                 source = {
@@ -463,6 +466,8 @@ class ValidationCliTests(unittest.TestCase):
             "https://github.com/attacker/fake-portfolio",
             "https://github.com/demo-org/demo-portfolio-evil",
             "https://example.com/demo-org/demo-portfolio",
+            "https://github.com:443/demo-org/demo-portfolio",
+            "https://github.com/demo-org/demo-portfolio?fake=1",
         ):
             with self.subTest(url=url):
                 invalid = {
@@ -473,6 +478,12 @@ class ValidationCliTests(unittest.TestCase):
                 }
                 with self.assertRaisesRegex(ValueError, "approved portfolio system"):
                     source_valid(invalid, ["Internal"], "source")
+
+    @patch.dict(os.environ, {"EQUITY_PORTFOLIO_SOURCE_URL": ""})
+    def test_unconfigured_portfolio_evidence_is_rejected(self) -> None:
+        source = {"name": "Demo", "tier": "Internal", "source_url": "https://github.com/demo-org/demo-portfolio", "authority_type": "portfolio_system"}
+        with self.assertRaisesRegex(ValueError, "approved portfolio system"):
+            source_valid(source, ["Internal"], "source")
 
     def test_verdict_fails_closed_on_missing_or_invalid_required_results(self) -> None:
         with tempfile.TemporaryDirectory() as raw:

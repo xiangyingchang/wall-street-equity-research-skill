@@ -225,3 +225,7 @@ python3 scripts/pdf_text_extract.py <pdf_or_url>
 ### Notion delivery (Skill 3.4.1)
 
 After full verification and independent lint, use the native Notion MCP to create one row per report in 投研报告. Read back the body and status, then keep the local Reader, delivery receipt and verified compact audit archive in the run directory. See [Notion delivery](references/notion-delivery.md) and the [queue configuration](references/spec-v3.2-quickstart.md).
+
+### Deployment-specific settings
+
+Keep `NOTION_REPORTS_DATABASE_URL` and `NOTION_REPORTS_DATA_SOURCE_ID` in private local configuration as inputs for the agent's authorized connector workflow. The optional Ledger CLI requires an explicit `LEDGER_API_BASE_URL` (or `--base-url`); no production endpoint is built in. To accept legacy Internal portfolio evidence, configure the exact trusted HTTPS source URL in `EQUITY_PORTFOLIO_SOURCE_URL`. Leave it unset to reject that evidence. Never store real values, credentials, account information or report artifacts in the repository.

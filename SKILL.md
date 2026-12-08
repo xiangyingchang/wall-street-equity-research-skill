@@ -4,7 +4,7 @@ description: "Trigger: analyze a listed stock, 跑一下, 华尔街分析, 估�
 license: MIT
 metadata:
   author: xiangyingchang
-  version: "3.4.3"
+  version: "3.4.4"
 ---
 
 ## 变更目的约定
@@ -31,6 +31,7 @@ python3 scripts/report_pipeline_v3.py verify --spec <spec.json> --output <report
 - Keep research artifacts in a dedicated `~/research-runs/<job-id>/` directory. After semantic review, verify and independent lint pass, use native Notion MCP to create one row in 投研报告 and write the full Reader into its body with status 初版未核验. Fetch the page to confirm its body and status, then record the URL, local Reader path and SHA-256 in `delivery.json` and retain a verified, privacy-checked compact audit archive before cleaning other intermediates. See [Notion delivery](references/notion-delivery.md).
 - Deliver exactly one readable report. The pipeline checks the compiler output and then generates the readable body and full appendix in one Markdown file. Review and deliver that file. Keep Audit, Bundle, and Verification as audit artifacts.
 - The Bundle owns every calculation and action. Use the same values, precision, currencies, dates, and conditions in the readable body. Preserve all compiler details in the appendix. Edit source prose in the Spec, then rebuild and verify.
+- In the existing Variant View, trace one decision-relevant disagreement from documented market concern to company-specific exposure, profit or cash-flow impact, and the evidence or threshold that would trigger a reassessment. If market expectations or exposure are not evidenced, label them as unknown or scenario assumptions. A reassessment trigger is not a trade trigger. See [the evidence chain](references/variant-view.md).
 - Never invent facts, prices, holdings, sources, assumptions, evidence, graph nodes, or arguments. Prefer Tier 1 evidence; Tier 2 market data must be labeled.
 - Every Source requires a real HTTPS URL, date, precise locator, scope, and publisher. Generic source placeholders fail build. TTM inputs must share currency, scale, and per-share units where applicable.
 - Companies without quarterly cash-flow disclosure may use explicit historical annual `cash_flow_basis` (see report-spec-v2.md), never invented quarters; unknown latest cash flow forces zero executable new money and REVIEW.

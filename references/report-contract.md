@@ -210,7 +210,7 @@ These gates are lint-enforced and apply to every full report:
 
 Every full report must include these dedicated headings:
 
-- `### Variant View`: state market consensus, the report's different view, and why the market may be wrong.
+- `### Variant View`: trace one evidence-backed disagreement through company exposure and its financial impact to a specific reassessment trigger. Treat unsupported consensus as unknown. See [the evidence chain](variant-view.md).
 - `### Pre-Mortem`: if the investment fails, name the most likely failure path and the earliest observable warning signal.
 - `### Action Matrix`: include exactly one table in module 8 with the exact columns `Action | Trigger type | Executable condition | Position/execution`. It must cover Buy, Add, Hold, Reduce, Sell and price, valuation, operating, thesis-break trigger types. Honest N/A is allowed only for Buy or Add; non-N/A executable rows must still cover every trigger type and at least Hold, Reduce, and Sell.
 When a research pack is present and its `action_matrix` is non-empty, Audit v5 cross-checks that the report's module 8 table is in structural correspondence with the pack entries: the same action set and trigger-type set, with no missing or extra actions. Each pack `action_matrix` entry must declare exactly `action`, `trigger_type`, `condition`, `execution`, and `na` (true only for Buy or Add).

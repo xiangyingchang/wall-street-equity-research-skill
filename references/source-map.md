@@ -11,7 +11,7 @@ This skill was distilled from the user's Obsidian stock research method and prio
 For A-share reports, run the helper first when network access is available:
 
 ```bash
-python3 ~/.codex/skills/wall-street-equity-research/scripts/a_share_prefetch.py 600900 --peers 600905 600025 600886 600674 600795 601985
+python3 scripts/a_share_prefetch.py 600900 --peers 600905 600025 600886 600674 600795 601985
 ```
 
 Use the JSON output to seed:

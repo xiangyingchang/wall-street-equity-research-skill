@@ -61,8 +61,7 @@ EXCLUDED_HEADERS = ("date", "日期", "时间", "source", "来源", "层级", "t
 OFFICIAL_HOSTS = ("sec.gov", "federalreserve.gov", "treasury.gov", "hkexnews.hk", "cninfo.com.cn", "sse.com.cn", "szse.cn", "nyse.com", "nasdaq.com")
 TIER2_HOSTS = ("stockanalysis.com", "macrotrends.net", "finance.yahoo.com", "koyfin.com", "tikr.com", "aastocks.com", "eastmoney.com", "10jqka.com.cn")
 REJECTED_HOSTS = ("reddit.com", "medium.com", "substack.com", "blogspot.", "wordpress.", "x.com", "twitter.com", "facebook.com")
-CANONICAL_PORTFOLIO_HOST = "github.com"
-CANONICAL_PORTFOLIO_PATH = "/demo-org/demo-portfolio"
+PORTFOLIO_SOURCE_ENV = "EQUITY_PORTFOLIO_SOURCE_URL"
 ALIASES = {
     "market_price": ("current price", "close price", "现价", "当前价格", "收盘价", "股价"),
     "market_cap": ("market cap", "市值"), "shares": ("shares outstanding", "share count", "total shares", "总股本", "稀释股数", "股本"),
@@ -784,21 +783,35 @@ def host(url: str) -> str:
     return parsed.hostname.lower()
 
 
+def portfolio_source_key(url: str) -> tuple[str, str] | None:
+    if any(ch.isspace() or ord(ch) < 32 or ch in "\\?#" for ch in url):
+        return None
+    try:
+        parsed = urlparse(url)
+        if (
+            parsed.scheme.lower() != "https"
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+            or ":" in parsed.netloc
+            or parsed.params
+            or parsed.query
+            or parsed.fragment
+        ):
+            return None
+    except ValueError:
+        return None
+    path = parsed.path.rstrip("/")
+    if not path:
+        return None
+    # GitHub owner/repository routing is case-insensitive. Other hosts need exact paths.
+    host = parsed.hostname.casefold()
+    return host, path.casefold() if host == "github.com" else path
+
+
 def approved_portfolio_source(url: str) -> bool:
-    parsed = urlparse(url)
-    if parsed.scheme.lower() != "https" or not parsed.hostname:
-        return False
-    path = parsed.path.rstrip("/").casefold()
-    return (
-        parsed.hostname.casefold() == CANONICAL_PORTFOLIO_HOST
-        and path == CANONICAL_PORTFOLIO_PATH
-        and parsed.username is None
-        and parsed.password is None
-        and parsed.port is None
-        and not parsed.params
-        and not parsed.query
-        and not parsed.fragment
-    )
+    configured = portfolio_source_key(os.environ.get(PORTFOLIO_SOURCE_ENV, ""))
+    return configured is not None and portfolio_source_key(url) == configured
 
 
 def source_valid(value: Any, allowed_tiers: list[str], name: str) -> dict[str, Any]:

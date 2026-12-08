@@ -303,7 +303,7 @@ class ResearchGraphV3Tests(unittest.TestCase):
         spec["portfolio_context"].update({
             "position_status": "held",
             "confidence": "medium",
-            "stock_pool_weight": "0.2726",
+            "stock_pool_weight": "0.2750",
             "stock_pool_weight_as_of": "2026-10-21T20:00:00+00:00",
             "stock_pool_weight_quote_range_start": "2026-10-21",
             "stock_pool_weight_quote_range_end": "2026-10-22",
@@ -319,8 +319,8 @@ class ResearchGraphV3Tests(unittest.TestCase):
 
         self.assertEqual(bundle["decision"]["existing_position_action"], "REVIEW")
         self.assertIsNone(bundle["decision"]["portfolio_context"]["current_weight"])
-        self.assertEqual(bundle["decision"]["portfolio_context"]["stock_pool_weight"], "0.2726")
-        self.assertIn("这只股票占全部股票市值的 27.26%（股票报价日期：2026-10-21 至 2026-10-22；汇率日期：2026-10-22）", reader)
+        self.assertEqual(bundle["decision"]["portfolio_context"]["stock_pool_weight"], "0.2750")
+        self.assertIn("这只股票占全部股票市值的 27.50%（股票报价日期：2026-10-21 至 2026-10-22；汇率日期：2026-10-22）", reader)
         self.assertIn("不含现金、期权、加密资产和负债", reader)
         self.assertIn("该股票占全部资产净值的比例和目标仓位都未核实", reader)
         self.assertIn("占全部资产净值的比例无法核算", reader)
@@ -331,13 +331,13 @@ class ResearchGraphV3Tests(unittest.TestCase):
         spec["portfolio_context"].update({
             "position_status": "held",
             "confidence": "medium",
-            "stock_pool_weight": "0.2735",
+            "stock_pool_weight": "0.2815",
             "net_assets_as_of": None,
             "net_assets_freshness_status": "stale",
             "constraints": (
-                "按最新双源核对的股价计算，腾讯控股占全部股票市值 27.35%；这个比例只比较股票，"
-                "不含现金、期权、加密资产和负债。腾讯控股占全部资产净值的比例无法计算（UNAVAILABLE），原因："
-                "现金数据已过期（日期 2026-07-25）；负债数据已过期（日期 2025-02-16）。"
+                "按最新双源核对的股价计算，示例公司占全部股票市值 28.15%；这个比例只比较股票，"
+                "不含现金、期权、加密资产和负债。示例公司占全部资产净值的比例无法计算（UNAVAILABLE），原因："
+                "现金数据已过期（日期 2026-08-06）；负债数据已过期（日期 2025-04-03）。"
                 "请在 Ledger 更新列出的数据后重跑；目标权重也需单独确认。"
                 "当前组合动作为复核（REVIEW），不能直接执行加仓或减仓。"
             ),
@@ -348,8 +348,8 @@ class ResearchGraphV3Tests(unittest.TestCase):
 
         self.assertIsNone(bundle["portfolio_context"]["net_assets_as_of"])
         self.assertIn("占全部资产净值的比例无法计算（UNAVAILABLE）", reader)
-        self.assertIn("现金数据已过期（日期 2026-07-25）", reader)
-        self.assertIn("负债数据已过期（日期 2025-02-16）", reader)
+        self.assertIn("现金数据已过期（日期 2026-08-06）", reader)
+        self.assertIn("负债数据已过期（日期 2025-04-03）", reader)
         self.assertIn("请在 Ledger 更新列出的数据后重跑", reader)
         self.assertIn("当前组合动作为复核（REVIEW）", reader)
 

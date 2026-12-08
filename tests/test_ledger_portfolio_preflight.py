@@ -1,4 +1,7 @@
 import sys
+import os
+from contextlib import redirect_stderr
+from io import StringIO
 import unittest
 import json
 from http.client import RemoteDisconnected
@@ -29,10 +32,21 @@ from ledger_portfolio_preflight import (  # noqa: E402
     fetch_tencent_quote,
     portfolio_context_draft,
     read_keychain_token,
+    main,
 )
 
 
 class LedgerPortfolioPreflightTests(unittest.TestCase):
+    def test_missing_base_url_stops_before_credentials(self):
+        with mock.patch.dict(os.environ, {"LEDGER_API_BASE_URL": ""}), mock.patch(
+            "ledger_portfolio_preflight.read_keychain_token"
+        ) as read_key, redirect_stderr(StringIO()) as errors:
+            with self.assertRaises(SystemExit) as stopped:
+                main([])
+        self.assertEqual(stopped.exception.code, 2)
+        self.assertIn("configure LEDGER_API_BASE_URL", errors.getvalue())
+        read_key.assert_not_called()
+
     def test_filters_zero_quantity_history_and_calculates_value(self):
         positions, warnings, inactive_count = extract_active_positions([
             {
